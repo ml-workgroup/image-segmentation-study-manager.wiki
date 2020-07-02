@@ -1,1 +1,1 @@
- - [ ] set up local dev env (docker)
+ - [] set up local dev env (docker)
