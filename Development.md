@@ -4,70 +4,44 @@ In order to develop on this project it is advised to use a Docker environemnt, b
 
 Having Docker installed, you can run ISSM following these steps:
 * Run cmd/sh and change your working directory into the cloned repository
-* Run `docker build -t issm .` => This will build the image, name it 'issm' and doesn't assign a version tag
+* Run `docker build -t issm:latest -t issm:0.1 .` => This will build the image, name it 'issm' create an additional tag named 0.1 (the current version). Mind to change the version which is used in docker-compose_prod.yml file to the version you just built
 * After completion, make sure that the issm image is available with `docker images` (should be on the top)
 
 Now there are 2 possibilities how to run the image, either on command line with `docker run [...]` or with docker-compose.
-If you prefer `docker run` then adapt the settings from the docker-compose file displayed below.
+If you prefer `docker run` then adapt the settings from the docker-compose files in the root of this github repository.
 
 ## Docker Compose Setup
 
-If you are using docker-compose you need to place a docker-compose.yml file in the **parent directory of the cloned ISSM github repository**.
-For now, name the file `docker-compose_issm_dev.yml`, since it might not be the only docker-compose file in that directory and we want to develop, not build the sources for deployment.
+If you are using docker-compose you can use the docker-compose files in the root directory of the repository.
 
-Then copy the following content into the docker-compose_issm_dev.yml file:
-```
-version: "3"
+### Development
 
-services:
-  issm:
-    image: issm:latest
-    restart: "always"
-    container_name: issm
-    working_dir: /issm
-    entrypoint: ""
-    #command: /bin/sh -c "ls -la /issm && ls -la /issm/app"
-    command: /bin/sh -c "./manage.py init_db && ./manage.py runserver --host=0.0.0.0" #for testing
-    ports:
-      - "8080:80"
-      - "5000:5000"
-    volumes:
-        # mounted project for development purposes
-      - ./image-segmentation-study-manager/app:/issm/app
-      - ./image-segmentation-study-manager/docker/local_settings.py:/issm/app/local_settings.py # see Dockerfile, the file is per default copied, but we override the app dir for development
-      - ./image-segmentation-study-manager/manage.py:/issm/manage.py
-      # mount data (database & images) to outside of container
-      - ./data:/data
-    environment:
-      - DEBUG=1
-      - SECRET_KEY="changeme"
-      - ADMINS=admin@issm.org  # Seems to not be used anyway from local_settings.py
-      #  Flask-User Settings
-      - APP_NAME=issm
-      - EMAIL_SENDER_NAME=Anonymous
-      - EMAIL_SENDER_EMAIL=no-one@anonymous.org
-      #  Flask-Mail Settings
-      - MAIL_SERVER=""
-      - MAIL_PORT=587
-      - MAIL_USE_SSL=0
-      - MAIL_USE_TLS=1
-      - MAIL_USERNAME=""
-      - MAIL_PASSWORD=""
-      #  Sendgrid Settings
-      - SENDGRID_API_KEY=""
-```
+**Use docker-compose_dev.yml for development.** 
+
+It initializes the database, adds dummy data and starts the flask server which will then be available at [http://localhost:5000](http://localhost:5000).
+Initially the accounts admin@issm.org (PW: admin), reviewer@issm.org (PW: reviewer) and user@issm.org (PW: user) are avaiable.
+Also 2 projects with each 50 images, 50 manual segmentation masks and 50 automatic segmentation masks (from automatic segmentation models) are created as dummy data.
+
+### Productive
+
+**Use docker-compose_prod.yml for productive environment.** 
+
+It does not initialize the database with dummy data but it will create an initial technical admin account from the **environment parameters**
+**ADMIN** (the email address of the technical admin) and 
+**ADMIN_PW** (the password of the technical admin).
+
 ## Hot Reload
 
-You will notice that we are mounting the directory _image-segmentation-study-manager_ from our current directory into the container. Assuming you didn't rename the cloned issm github repository you do not have to change this. Mounting parts of the github repository is necessary to make changes to the code immediately effective for your deployed instance of ISSM.
+In Development you will notice that we are mounting the directory ./app from our current directory into the container. Mounting parts of the github repository is necessary to make changes to the code immediately effective for your deployed instance of ISSM.
 
 Also we are mounting the local directory `./data` into the container folder `/data`. This means we can directly see the project folders as well as the database file in our host system, in case we want to debug something on those files.
 
 ## Run ISSM
 
-Now that we have our docker-compose file, we can run a cmd/sh again and change the working directory to the parent directory of the cloned ISSM github directory. Here we can run the following command to start ISSM:
+Now that we have our docker-compose file, we can run the following command to...
 
-`docker-compose -f docker-compose_issm_dev.yml up -d`
+start ISSM DEV:  `docker-compose -f docker-compose_dev.yml up -d`
+stop  ISSM DEV:  `docker-compose -f docker-compose_dev.yml down`
 
-And to stop ISSM:
-
-`docker-compose -f docker-compose_issm_dev.yml down`
+start ISSM PROD: `docker-compose -f docker-compose_prod.yml up -d`
+stop  ISSM PROD: `docker-compose -f docker-compose_prod.yml down`
