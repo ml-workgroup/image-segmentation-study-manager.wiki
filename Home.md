@@ -53,7 +53,9 @@ After being assigned as a user in a project by an administrator, the user's task
 
 ## Workflow
 
-Having cases (scans) means having multiple Nifti files which can be added to a ISSM Project by the project's administrator (status = created). Having accidentally created images is not an issue, those can be easily deleted by the project administrator. If the administrator has added any reviewers to the project, those are now able to queue the image for segmentation (status = queued). Now anyone who is at least assigned as a user to the project is able to claim the queued image in order to perform the manual segmentation (status = claimed). The segmentation data of claimed images is not editable by other users. When the user who claimed the image has finished and uploaded his manual segmentation he can forward the case to a reviewer in order to be reviewed for errors and quality of segmentation (status = ready for review). If the reviewer is not satisfied with the result, he can reject the image (status = reject) and automatically pass the job back to the user who segmented or perhaps put the image again any of the mentioned segmentation queues. Otherwise if the reviewer is satisfied with the result, he may accept the manual segmentation (status = accepted).
+In general the workflow looks like in the diagram below. A project is created by a technical admin and several users are configured for the project. A project admin will upload an image and therefore create the first case of the project. Now the project reviewer (or anyone above this role) decides, that this image should be segmented and puts it in the segmentation pool from where a normal user (or anyone above this role) assigns it to himself. Now the assignee is able to submit a manual segmentation which is basicly the mask image and may add a comment to the segmentation for the reviewer. Afterwards a reviewer (or higher role) can review the segmentation and may reject or accept it.
+
+![ISSM Workflow Default](https://i.imgur.com/FGJISgR.png)
 
 ## Utility
 
