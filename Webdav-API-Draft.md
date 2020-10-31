@@ -49,5 +49,4 @@ Projekt
                 <f> mask.nii.gz
         upload
             <fn> acc.nii.gz (acc = accession number, only image upload)
-ToDos:
 ```
